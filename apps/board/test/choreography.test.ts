@@ -9,7 +9,7 @@ import { Board, type BoardProps } from '../src/components/Board.tsx';
 import { Crew, figureKey } from '../src/components/Crew.tsx';
 import { StationBall } from '../src/components/StationBall.tsx';
 import { braidPath } from '../src/shape.ts';
-import { crewFor } from '../src/crew.ts';
+import { castFor, crewFor } from '../src/crew.ts';
 import { layoutFor } from '../src/layout.ts';
 import { projectRun, type StationView } from '../src/projection.ts';
 import { sceneOf } from '../src/scene.ts';
@@ -138,26 +138,33 @@ describe('ADR-0018 · what mounts anew, so it enters again', () => {
     expect(fillOf('completed')?.key).toBe('completed');
   });
 
-  it('a figure that moves to another spot is another figure: it enters again where it lands', () => {
-    const events = goldenEvents('normal');
+  const crewAt = (name: (typeof GOLDEN_CASES)[number], length: number, runId = 1) => {
     const layout = layoutFor(1280, 720, info.stations);
-    const crewAt = (length: number) => {
-      const view = projectRun(info, events.slice(0, length));
-      return crewFor(1, view, sceneOf(view, layout, info), layout);
-    };
-    const moved = prefixes(events)
-      .slice(1)
-      .flatMap((_, index) => crewAt(index + 1).filter((figure) => crewAt(index).some((before) => before.pose.id === figure.pose.id && figureKey(before) !== figureKey(figure))));
+    const view = projectRun(info, goldenEvents(name).slice(0, length));
+    const cast = castFor(runId, view, layout, info);
+    return crewFor(cast, view, sceneOf(view, layout, info, cast), layout);
+  };
 
-    // Control: the scene does move a figure with the same pose in the normal case (lupa, when Cierre waits).
-    expect(moved.length).toBeGreaterThan(0);
-    const figures = crewAt(events.length);
+  it.each(GOLDEN_CASES)('the golden case %s: an agent is the same element on every frame, whatever its pose (ADR-0021)', (name) => {
+    for (const runId of [1, 2, 3, 12]) {
+      const keys = prefixes(goldenEvents(name)).map((prefix) => crewAt(name, prefix.length, runId).map(figureKey));
+      for (const each of keys) expect({ name, runId, keys: each }).toEqual({ name, runId, keys: keys[0] });
+    }
+    const figures = crewAt(name, goldenEvents(name).length);
     const group = Crew({ figures }) as ReactElement<{ children: ReactElement[] }> | null;
     expect(group?.props.children.map((element) => element.key)).toEqual(figures.map(figureKey));
   });
 
+  it('the check sees a change of pose (control): in the normal case some agent changes its pose on the same key', () => {
+    const events = goldenEvents('normal');
+    const poses = (length: number) => crewAt('normal', length).map((figure) => `${figure.key}:${figure.pose.id}`);
+
+    expect(poses(events.length)).not.toEqual(poses(0));
+    expect(crewAt('normal', events.length).map(figureKey)).toEqual(crewAt('normal', 0).map(figureKey));
+  });
+
   it('every figure carries the body that takes the hop', () => {
-    const figures = crewFor(1, projectRun(info, []), sceneOf(projectRun(info, []), layoutFor(1280, 720, info.stations), info), layoutFor(1280, 720, info.stations));
+    const figures = crewAt('normal', 0);
     const markup = renderToStaticMarkup(createElement('svg', null, createElement(Crew, { figures })));
 
     expect(figures.length).toBeGreaterThan(0);

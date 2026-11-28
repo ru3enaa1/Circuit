@@ -199,14 +199,18 @@ parte vacía de las 12.
   estación, empuja una bola, toma café sentada en un cuello, mide una conexión, saluda con
   sombrero) y seis serias (escudo frente a Filtro, lupa en Conocimiento, mano de «espera» frente a
   Persona, casco y llave en CRM, portapapeles, firme con casco).
-- Entre 2 y 4 a la vez, más pequeñas que una estación, paradas sobre cuellos. **Nunca tapan** una
-  estación, un texto, un botón ni la propuesta.
+- Un elenco de 2 a 4 por corrida (ADR-0021), más pequeñas que una estación: al menos una sobre el
+  borde de su estación (de pie, sentada o sembrando, y con la pose de B7 de esa estación cuando la
+  solicitud llega) y las demás en los rieles, de pie o sentadas, con otra pose cuando la solicitud
+  cruza su tubo. Dos poses nuevas con los trazos de B7: sentada y agachada sembrando. **Nunca tapan**
+  una estación, un nodo, un texto, un botón ni la propuesta.
 - **Son decoración:** nunca muestran un estado. Su elección y su lugar salen de una semilla
-  atada al id de la corrida, así que la misma corrida las pone siempre igual («Reproducible»).
-- En un alto, en una falla y mientras espera la persona, solo poses serias. Llegan caminando por
-  la línea de entrada o la de salida y por los tubos, o salen de una puerta en su sitio, por turnos;
-  cuando la corrida cierra, una camina a Cierre y se va en tobogán por la última línea (ADR-0019).
-  Con «reducir movimiento», quietas.
+  atada al id de la corrida, así que la misma corrida las pone siempre igual («Reproducible»), y no
+  se mueven de su lugar mientras la corrida dura.
+- En un alto, en una falla y mientras espera la persona, solo poses serias: las mismas figuras se
+  ponen firmes. Salen de una puerta en su lugar una vez, por turnos, al empezar; cuando la corrida
+  cierra, se van en relevo, de a una, por su puerta, y la última camina a Cierre y se va en tobogán
+  por la última línea. Con «reducir movimiento», quietas.
 - Un accesorio rosado nunca va junto a una estación rosada: para no confundirlo con un estado,
   ahí se usa uno amarillo.
 

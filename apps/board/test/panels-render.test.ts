@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { RunEvent, RunSummary } from '../src/api.ts';
 import { Board, type BoardProps } from '../src/components/Board.tsx';
-import { crewFor } from '../src/crew.ts';
+import { castFor, crewFor } from '../src/crew.ts';
 import { formatDecimal, formatDuration } from '../src/format.ts';
 import { layoutFor } from '../src/layout.ts';
 import { actionText, runClock } from '../src/nodes.ts';
@@ -86,7 +86,8 @@ describe.each(GOLDEN_CASES)('G5 · the panels of the golden case %s', (name) => 
     const layout = layoutFor(width, height, info.stations);
     for (const prefix of prefixes(events)) {
       const view = projectRun(info, prefix);
-      const scene = sceneOf(view, layout, info);
+      const cast = castFor(12, view, layout, info);
+      const scene = sceneOf(view, layout, info, cast);
       const panels = panelSlots(layout, scene);
       const where = `${prefix.length} eventos`;
 
@@ -98,7 +99,7 @@ describe.each(GOLDEN_CASES)('G5 · the panels of the golden case %s', (name) => 
           expect(crossesLine(panel, edge.from, edge.to, half), `${where}: ${panel.side} ${edge.edge.from}>${edge.edge.to}`).toBe(false);
         }
         expect(panel.y + panel.h / 2, where).toBeLessThanOrEqual(height - layout.bottom);
-        for (const figure of crewFor(12, view, scene, layout, panels)) expect(overlaps(figure.box, panel, 0), `${where}: ${figure.pose.id}`).toBe(false);
+        for (const figure of crewFor(cast, view, scene, layout)) expect(overlaps(figure.box, panel, 0), `${where}: ${figure.pose.id}`).toBe(false);
       }
     }
   });

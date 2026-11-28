@@ -47,21 +47,28 @@ const SAMPLES = 120;
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
+export interface OrbitLine {
+  readonly from: Point;
+  readonly to: Point;
+  readonly half: number;
+}
+
 /** Every line of the orbit as a segment with its half width: the tubes, the stop, the lines to the edge. */
-function linesOf(scene: Scene, layout: Layout): { readonly from: Point; readonly to: Point; readonly half: number }[] {
+export function orbitLines(scene: Scene, layout: Layout): OrbitLine[] {
   const tube = (layout.radius * TUBE_SCALE) / 2;
   const edges = scene.edges.map((entry) => ({ from: entry.from, to: entry.to, half: entry.edge.kind === 'main' || entry.edge.kind === 'branch' ? tube : 1 }));
   return scene.entry === null ? edges : [...edges, { from: scene.entry.from, to: scene.entry.to, half: 1 }];
 }
 
-function crosses(box: Box, line: { readonly from: Point; readonly to: Point; readonly half: number }): boolean {
-  const reachX = box.w / 2 + line.half + CLEARANCE;
-  const reachY = box.h / 2 + line.half + CLEARANCE;
+/** Whether a line passes over a box; `hidden` leaves out the points of the line that nothing shows (under a bubble). */
+export function crossesLine(box: Box, line: OrbitLine, clearance = CLEARANCE, hidden: (point: Point) => boolean = () => false): boolean {
+  const reachX = box.w / 2 + line.half + clearance;
+  const reachY = box.h / 2 + line.half + clearance;
   for (let index = 0; index <= SAMPLES; index++) {
     const share = index / SAMPLES;
     const x = line.from.x + (line.to.x - line.from.x) * share;
     const y = line.from.y + (line.to.y - line.from.y) * share;
-    if (Math.abs(x - box.x) < reachX && Math.abs(y - box.y) < reachY) return true;
+    if (Math.abs(x - box.x) < reachX && Math.abs(y - box.y) < reachY && !hidden({ x, y })) return true;
   }
   return false;
 }
@@ -73,8 +80,8 @@ function searchSide(side: 'left' | 'right', layout: Layout, scene: Scene, taken:
   const w = clamp(layout.width * PANEL_WIDTH_SHARE, PANEL_MIN_WIDTH, PANEL_MAX_WIDTH);
   const h = PANEL_HEIGHT;
   const direction = side === 'left' ? -1 : 1;
-  const lines = linesOf(scene, layout);
-  const blocked = (box: Box) => [...scene.obstacles, ...taken].some((other) => overlaps(box, other, CLEARANCE)) || lines.some((line) => crosses(box, line));
+  const lines = orbitLines(scene, layout);
+  const blocked = (box: Box) => [...scene.obstacles, ...taken].some((other) => overlaps(box, other, CLEARANCE)) || lines.some((line) => crossesLine(box, line));
   const inside = (box: Box) => box.x - box.w / 2 >= CLEARANCE && box.x + box.w / 2 <= layout.width - CLEARANCE && box.y - box.h / 2 >= CLEARANCE && box.y + box.h / 2 <= layout.height - layout.bottom - CLEARANCE;
   const start = person.place.r + w / 2 + CLEARANCE;
   for (let out = start; out < layout.width / 2; out += STEP) {

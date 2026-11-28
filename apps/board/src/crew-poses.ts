@@ -1,8 +1,10 @@
 /**
- * The crew's twelve poses (docs/diseno.md §11), from the owner's sprite sheet B7: one stick
+ * The crew's poses (docs/diseno.md §11): the twelve of the owner's sprite sheet B7, and two more in
+ * its lines and dots for an agent that rests (ADR-0021): sitting, and crouched, sowing. One stick
  * figure in the circuit's own language (a ball for a head, dots for joints, lines for limbs) in a
- * 120 × 140 box, its feet at y = 124. Six of play and six serious. Data only: crew.ts chooses and
- * places them, Crew.tsx draws them.
+ * 120 × 140 box, its feet at y = 124. Eight of play and six serious. Every pose has the same joints,
+ * so one turns into another by moving them (Crew.tsx). Data only: crew.ts chooses and places them,
+ * Crew.tsx draws them.
  */
 
 export type Joint = readonly [number, number];
@@ -116,6 +118,33 @@ export const POSES: readonly Pose[] = [
     hands: [[48, 74], [84, 24]],
     props: [filled('M77 5h14v13h-14z', 'pink'), stroked('M72 19H96', 'pink', 3)],
     top: 4,
+  },
+  {
+    // ADR-0021: sitting on the bubble's rim or on a tube, the legs hanging, the hands on the seat.
+    id: 'sentado',
+    tone: 'juego',
+    head: [58, 44],
+    neck: [58, 57],
+    hip: [58, 92],
+    knees: [[74, 96], [70, 98]],
+    feet: [[78, 118], [70, 120]],
+    elbows: [[50, 72], [68, 72]],
+    hands: [[46, 90], [74, 88]],
+    props: [cap([58, 44], 'pink')],
+    seat: 96,
+  },
+  {
+    // ADR-0021: crouched by the station, sowing: one hand drops a seed by a sprout.
+    id: 'siembra',
+    tone: 'juego',
+    head: [56, 58],
+    neck: [56, 71],
+    hip: [48, 100],
+    knees: [[62, 104], [38, 108]],
+    feet: [[64, 124], [36, 124]],
+    elbows: [[66, 84], [50, 86]],
+    hands: [[76, 98], [58, 100]],
+    props: [stroked('M88 124V108', 'yellow', 2.5), filled('M88 112q7-8 13-5q-5 8-13 5z', 'yellow'), filled(circle(78, 108, 2), 'bone'), filled(circle(82, 116, 2), 'bone')],
   },
   {
     id: 'escudo',

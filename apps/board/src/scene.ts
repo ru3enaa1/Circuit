@@ -10,8 +10,9 @@ import { INNER_RING_GAP, OUTER_RING_SCALE, armDistance, armRadius, armsOf, planA
  * Where everything of the orbit goes (docs/diseno.md §6 and §7), as boceto B1 places it: each
  * station's nodes in the widest gap between its tubes, their short names beyond them, the
  * telemetry at the end of a guide line, the branch's label and the injection stop. Texts that
- * would touch are nudged apart. Pure: the same view and size give the same scene, and the crew
- * and the panels read its boxes to stay clear of it.
+ * would touch are nudged apart, and every one keeps off the places the crew reserved (ADR-0021).
+ * Pure: the same view, size and reservation give the same scene, and the panels read its boxes to
+ * stay clear of it.
  */
 
 /** A box by its center, in px. */
@@ -69,9 +70,22 @@ export interface Scene {
   readonly edges: readonly EdgeScene[];
   /** The line the requests come in by, from the first station to past the edge of the window. */
   readonly entry: { readonly from: Point; readonly to: Point } | null;
-  /** Every bubble, node and text: what nothing else may cover. */
+  /** Every bubble, node and text, and the crew's boxes: what nothing else may cover. */
   readonly obstacles: readonly Box[];
 }
+
+/**
+ * What the crew keeps for itself before any node exists (ADR-0021): the angle of the post at each
+ * station with an agent on it, and every agent's box. The nodes of a station leave its post free as
+ * they leave its tubes, and the texts keep off the boxes, from the first frame to the last, so no
+ * agent is ever pushed to another place while the run goes on.
+ */
+export interface Reserved {
+  readonly angles: ReadonlyMap<string, number>;
+  readonly boxes: readonly Box[];
+}
+
+const NOTHING_RESERVED: Reserved = { angles: new Map(), boxes: [] };
 
 /** JetBrains Mono's advance at 10 and 10.5 px, to know a text's width without a browser. */
 const LABEL_CHAR = 6.1;
@@ -112,8 +126,8 @@ function stopAngle(place: StationPlace, layout: Layout): number {
   return outward(place, layout) + STOP_TURN;
 }
 
-/** Every angle at which something leaves a station: its tubes, its stop and its lines to the edge. */
-function connectionsOf(view: RunView, layout: Layout): ReadonlyMap<string, number[]> {
+/** Every angle at which something leaves a station: its tubes, its stop, its lines to the edge and an agent's post. */
+export function connectionsOf(view: RunView, layout: Layout, reserved: Reserved = NOTHING_RESERVED): ReadonlyMap<string, readonly number[]> {
   const connections = new Map<string, number[]>(view.stations.map((station) => [station.id, []]));
   const add = (id: string, angle: number) => connections.get(id)?.push(angle);
   for (const edge of view.edges) {
@@ -131,6 +145,7 @@ function connectionsOf(view: RunView, layout: Layout): ReadonlyMap<string, numbe
   const first = view.stations[0];
   const entry = first === undefined ? undefined : layout.places[first.id];
   if (first !== undefined && entry !== undefined) add(first.id, outward(entry, layout));
+  for (const [id, angle] of reserved.angles) add(id, angle);
   return connections;
 }
 
@@ -183,6 +198,11 @@ function placeLabels(station: StationView, place: StationPlace, layout: Layout, 
   });
 }
 
+/** The boxes a station's nodes may take, for every count of nodes from one to `most`: what an agent leaves free before they exist. */
+export function reachOf(place: StationPlace, layout: Layout, connections: readonly number[], most: number): Box[] {
+  return Array.from({ length: most }, (_, index) => armsOf(place, place.r, layout.radius, planArms(connections, index + 1).arms)).flatMap((arms) => arms.map(armBox));
+}
+
 function stationScene(station: StationView, layout: Layout, info: CircuitInfo, connections: readonly number[]): StationScene | null {
   const place = layout.places[station.id];
   if (place === undefined) return null;
@@ -228,12 +248,12 @@ function edgeScene(edge: EdgeView, layout: Layout): EdgeScene | null {
 const ballBox = (place: StationPlace, extra = 0): Box => ({ x: place.x, y: place.y, w: place.r * 2 + extra, h: place.r * 2 + extra });
 const armBox = (arm: Arm): Box => ({ x: arm.center.x, y: arm.center.y, w: arm.r * 2, h: arm.r * 2 });
 
-/** The branch's label goes on its tube where it touches no node's name and no station with its nodes. */
-function branchLabel(scene: EdgeScene, stations: readonly StationScene[], layout: Layout): Box {
+/** The branch's label goes on its tube where it touches no node's name, no station with its nodes and no agent. */
+function branchLabel(scene: EdgeScene, stations: readonly StationScene[], layout: Layout, crew: readonly Box[]): Box {
   const w = RUN_TEXTS.branch.text.length * LABEL_CHAR + 12;
   const at = (t: number): Box => ({ x: scene.from.x + (scene.to.x - scene.from.x) * t, y: scene.from.y + (scene.to.y - scene.from.y) * t, w, h: 14 });
   const reach = 2 * armRadius(layout.radius) + 30;
-  const clear = (box: Box) => stations.every((entry) => !overlaps(box, ballBox(entry.place, reach)) && entry.labels.every((label) => !overlaps(box, label)));
+  const clear = (box: Box) => stations.every((entry) => !overlaps(box, ballBox(entry.place, reach)) && entry.labels.every((label) => !overlaps(box, label))) && crew.every((other) => !overlaps(box, other));
   return BRANCH_TRIES.map(at).find(clear) ?? at(0.5);
 }
 
@@ -256,10 +276,11 @@ function directionOf(box: Box, place: StationPlace): Point {
 
 const rounded = <T extends Box>(box: T): T => ({ ...box, x: round(box.x), y: round(box.y) });
 
-export function sceneOf(view: RunView, layout: Layout, info: CircuitInfo): Scene {
-  const connections = connectionsOf(view, layout);
+export function sceneOf(view: RunView, layout: Layout, info: CircuitInfo, reserved: Reserved = NOTHING_RESERVED): Scene {
+  const connections = connectionsOf(view, layout, reserved);
+  const crew = reserved.boxes;
   const placed = view.stations.flatMap((station) => stationScene(station, layout, info, connections.get(station.id) ?? []) ?? []);
-  const edges = view.edges.flatMap((edge) => edgeScene(edge, layout) ?? []).map((entry) => (entry.edge.kind === 'branch' ? { ...entry, label: branchLabel(entry, placed, layout) } : entry));
+  const edges = view.edges.flatMap((edge) => edgeScene(edge, layout) ?? []).map((entry) => (entry.edge.kind === 'branch' ? { ...entry, label: branchLabel(entry, placed, layout, crew) } : entry));
 
   const balls = placed.map((entry) => ballBox(entry.place));
   const armBoxes = placed.flatMap((entry) => entry.arms.map(armBox));
@@ -272,13 +293,13 @@ export function sceneOf(view: RunView, layout: Layout, info: CircuitInfo): Scene
     const entry = placed[index];
     if (telemetry === null || entry === undefined) return;
     const others = () => telemetries.filter((other, at): other is Telemetry => other !== null && at !== index);
-    const blocked = (box: Box) => [...armBoxes, ...fixed, ...labels, ...others(), ...balls].some((other) => overlaps(box, other));
+    const blocked = (box: Box) => [...armBoxes, ...fixed, ...labels, ...others(), ...balls, ...crew].some((other) => overlaps(box, other));
     telemetries[index] = nudge(telemetry, directionOf(telemetry, entry.place), blocked, layout, 12, [0, 16, -16, 32, -32]);
   });
   const settled = telemetries.filter((telemetry): telemetry is Telemetry => telemetry !== null);
   const stations = placed.map((entry, index) => {
     const moved = entry.labels.map((label) => {
-      const blocked = (box: Box) => [...armBoxes, ...fixed, ...settled, ...balls].some((other) => overlaps(box, other)) || labels.some((other) => other !== label && overlaps(box, other));
+      const blocked = (box: Box) => [...armBoxes, ...fixed, ...settled, ...balls, ...crew].some((other) => overlaps(box, other)) || labels.some((other) => other !== label && overlaps(box, other));
       const placedLabel = nudge(label, directionOf(label, entry.place), blocked, layout, 8, [0, 12, -12]);
       labels[labels.indexOf(label)] = placedLabel;
       return placedLabel;
@@ -293,7 +314,7 @@ export function sceneOf(view: RunView, layout: Layout, info: CircuitInfo): Scene
     stations,
     edges,
     entry: first === undefined ? null : { from: first.place, to: toward(first.place, entryAngle, Math.hypot(layout.width, layout.height)) },
-    obstacles: [...balls, ...armBoxes, ...fixed, ...stations.flatMap((entry) => [...entry.labels, ...(entry.telemetry === null ? [] : [entry.telemetry])])],
+    obstacles: [...balls, ...armBoxes, ...fixed, ...stations.flatMap((entry) => [...entry.labels, ...(entry.telemetry === null ? [] : [entry.telemetry])]), ...crew],
   };
 }
 

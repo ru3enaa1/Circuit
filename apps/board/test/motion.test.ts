@@ -135,7 +135,7 @@ function times(declaration: string, root: ReadonlyMap<string, string>): number[]
   return resolved.split(/,(?![^(]*\))/).map((part) => [...part.matchAll(/(\d+(?:\.\d+)?)(ms|s)\b/g)].map(([, value = '0', unit]) => Number(value) * (unit === 's' ? 1000 : 1)));
 }
 
-/** The crew's journeys (ADR-0019): decoration that moves on its own clock, once, from a figure's mount. */
+/** The crew's journeys (ADR-0019, ADR-0021): decoration that moves on its own clock, once: the doors in and out, the walk and the slide. */
 const JOURNEY = /^\.crew__(walk|door|slide)\b/;
 /** The longest each may last, in ms: a walk across the window (crew-moves.ts), a door, a slide, a step out. */
 const JOURNEY_LIMITS: Readonly<Record<string, number>> = { 'motion-walk': WALK_MAX_MS, 'motion-door': 1400, 'motion-door-leaf': 1400, 'motion-slide': 1100, 'motion-fade': 320, 'motion-hop': 320 };
@@ -152,8 +152,8 @@ describe('ADR-0016 · how long the board moves (docs/diseno.md §14)', () => {
   const declarations = rules.filter((rule) => !JOURNEY.test(rule.selector));
   const journeys = rules.filter((rule) => JOURNEY.test(rule.selector));
 
-  it('the crew moves only in its journeys, each once and within its limit (ADR-0019)', () => {
-    expect(journeys.map((rule) => rule.selector).sort()).toEqual(['.crew__door', '.crew__door-leaf', '.crew__slide', '.crew__walk', '.crew__walk.is-door', '.crew__walk.is-door .crew__body']);
+  it('the crew moves only in its journeys, each once and within its limit (ADR-0021)', () => {
+    expect(journeys.map((rule) => rule.selector).sort()).toEqual(['.crew__door', '.crew__door-leaf', '.crew__slide.is-sliding', '.crew__walk.is-door', '.crew__walk.is-door .crew__body', '.crew__walk.is-leave', '.crew__walk.is-out']);
     for (const { selector, value } of journeys) {
       const name = /motion-[\w-]+/.exec(value)?.[0] ?? '';
       const [duration] = times(value.replace('var(--walk-ms)', `${WALK_MAX_MS}ms`), root)[0] ?? [];

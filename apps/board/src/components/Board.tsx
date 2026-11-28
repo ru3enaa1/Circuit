@@ -1,5 +1,5 @@
 import type { CircuitInfo, CrmTool, RunEvent, RunSummary } from '../api.ts';
-import { crewFor } from '../crew.ts';
+import { castFor, crewFor } from '../crew.ts';
 import { layoutFor } from '../layout.ts';
 import { idleView, projectRun } from '../projection.ts';
 import { CIRCUIT_ROUTE, resolveRoute, routeHash, type Route } from '../route.ts';
@@ -57,9 +57,11 @@ export function Board(props: BoardProps) {
   const layout = layoutFor(props.width, props.height, info.stations);
   // The address is the user's input: only a view the events brought can open (ADR-0013 E1).
   const route = resolveRoute(props.route ?? CIRCUIT_ROUTE, view);
-  const scene = sceneOf(view, layout, info);
+  // The cast, once per run and window, reserves its places before any node exists (ADR-0021).
+  const cast = castFor(props.runId, view, layout, info);
+  const scene = sceneOf(view, layout, info, cast);
   const state = runState(props.status, props.runId, view, props.events);
-  // The side panels of an ultrawide window (§9): only those with data are drawn, and the crew keeps off them.
+  // The side panels of an ultrawide window (§9): only those with data are drawn, off the cast's boxes too.
   const left = leftFacts(view, info);
   const right = rightFacts(view, info, props.events);
   const panels = panelSlots(layout, scene).filter((panel) => (panel.side === 'left' ? left : right) !== null);
@@ -69,7 +71,7 @@ export function Board(props: BoardProps) {
       {route.kind === 'circuit' ? (
         <>
           <Orbit view={view} layout={layout} info={info} scene={scene} returningFrom={route.from}>
-            <Crew figures={crewFor(props.runId, view, scene, layout, panels)} />
+            <Crew figures={crewFor(cast, view, scene, layout)} />
           </Orbit>
           <SidePanels panels={panels} left={left} right={right} />
           <StopCard view={view} scene={scene} layout={layout} events={props.events} />
