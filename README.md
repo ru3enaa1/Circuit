@@ -87,7 +87,7 @@ con lo que se eligió y lo que se descartó.
   ([ADR-0015](docs/adr/0015-modelo-real-y-repeticion.md)).
 - **Seguridad en la base, no solo en el código.** Seguridad por filas, usuarios sin atributos de
   administrador, bitácora por trigger y llaves guardadas solo como hash.
-- **Pruebas que muerden.** TypeScript estricto, 1551 pruebas con cobertura mínima de 80 %, casos
+- **Pruebas que muerden.** TypeScript estricto, 1563 pruebas con cobertura mínima de 80 %, casos
   dorados comparados byte a byte, pruebas de arquitectura y de seguridad contra bases
   desechables, y cada regla comprobada rompiéndola a propósito. GitHub Actions corre lo mismo,
   más las guardas de secretos y un `docker compose up` en una máquina limpia
@@ -96,6 +96,26 @@ con lo que se eligió y lo que se descartó.
 
 **Stack:** TypeScript, Fastify, Drizzle, PostgreSQL 18, React, zod, Vitest, Docker Compose y
 GitHub Actions.
+
+## Cómo se desarrolló
+
+Circuit se construyó con Claude Code y **[coderachnid](https://github.com/ru3enaa1/coderachnid)**,
+el plugin de habilidades del autor y la pieza estrella detrás de este resultado. coderachnid no es
+parte del producto: es el método con el que se trabajó, y deja huellas que se pueden revisar en el
+repositorio.
+
+- **Un plan por fases.** Cada fase dice qué la desbloquea, qué entrega y cuándo está terminada, en
+  su propia rama y con el alcance congelado ([DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md)).
+- **Decidir antes de programar.** Veinte decisiones escritas en [docs/adr/](docs/adr/), con sus
+  líneas base y auditorías en [docs/reviews/](docs/reviews/).
+- **Pruebas que muerden.** Cada error se reproduce primero con una prueba en rojo, y cada regla se
+  comprueba rompiéndola a propósito antes de darla por buena.
+- **Seguridad y base de datos con cuidado.** Permiso mínimo, entradas como dato, respaldo antes de
+  migrar y pruebas solo en bases desechables.
+- **Lo aprendido no se paga dos veces.** Cada sorpresa del entorno queda anotada con su síntoma,
+  su causa y el chequeo que ahora la atrapa ([CLAUDE.md](CLAUDE.md), §8).
+- **Relevo entre sesiones.** Al cerrar una conversación larga queda un relevo corto, y la
+  siguiente sigue donde la otra se detuvo.
 
 ## Referencia
 
