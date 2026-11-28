@@ -370,6 +370,11 @@ descubrimiento (mercado, oferta, PRD). Lo que eso deja sin probar se dice:
   `storyboard.test.ts`). **F6 cerrada e integrada a `main` el 2026-11-27** con el sí del dueño
   (fast-forward de `0daa95c` a `1708e76`; CI en verde en la rama, 46086327425, y en `main`,
   46086528933). Con eso, la primera entrega está completa.
+  **Reabierta el 2026-11-28 para rehacer el GIF** (el dueño: demasiado movimiento, por el equipo):
+  ADR-0021, un elenco fijo por corrida, de dos a cuatro agentes, unos sobre el borde de su estación y
+  otros en los rieles, de pie o sentados; cada uno en su lugar toda la corrida, cambiando de pose
+  cuando la solicitud llega, y al cerrar, un relevo de a uno. GIF y cuadros de `docs/recorrido.md`
+  tomados de nuevo.
 
 ### Segunda ronda (después del hito)
 

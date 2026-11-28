@@ -54,8 +54,9 @@ las siguientes, segundos. Para apagarlo: `docker compose down` (guarda lo hecho)
    (**«Pregunta sin saber por dónde empezar»**) saltan directo a Persona: no son para responder
    en automático.
 
-Los personajes son decoración: llegan caminando o por una puerta, y al cerrar uno se va en
-tobogán. No dicen nada del estado.
+Los personajes son decoración: de dos a cuatro, unos sobre su estación y otros en los rieles.
+Salen de una puerta al empezar, cambian de pose cuando la solicitud llega, y al cerrar se van de a
+uno, el último en tobogán. No dicen nada del estado.
 
 ## Lo que Circuit nunca hace
 

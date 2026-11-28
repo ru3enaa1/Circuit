@@ -325,6 +325,14 @@ en `docs/media/recorrido/`, y vigilados por `storyboard.test.ts`. 1563 pruebas (
 integrada a `main` el 2026-11-27** con el sí del dueño (fast-forward de `0daa95c` a `1708e76`; CI en
 verde en la rama, corrida 46086327425, y en `main`, 46086528933). **La primera entrega (F0–F3 y F6)
 está completa**; sigue planificar la segunda ronda (F4, F5, F7).
+**F6 reabierta el 2026-11-28 en `feat/f6-demostracion` para rehacer el GIF (ADR-0021).** El README
+cuenta cómo se desarrolló (`92eeca2`, empujado e integrado). El elenco: de dos a cuatro agentes por
+corrida, fijos (clave `<corrida>-agente-<n>`), al menos uno sobre el borde de su estación y los demás
+en los rieles, de pie o sentados (el dueño cambió así la ADR ese día); sus lugares se reservan en la
+escena antes de que existan los nodos; cambian de pose (la `d` de CSS) cuando la solicitud llega a su
+estación o cruza su tubo; salen de su puerta una vez, y al cerrar se van en relevo. Dos poses nuevas,
+`sentado` y `siembra`. 1573 pruebas (una solo en Linux), cobertura 93,98 / 87,29 / 94 / 96,1; R1–R8
+en rojo. GIF y cuadros de `docs/recorrido.md`, tomados de nuevo.
 
 ## 3. Reglas de producto que gobiernan el código
 
@@ -392,9 +400,11 @@ el CRM aparte).
   manda el feed de `use-run-events.ts`. La órbita en pequeño (ADR-0014) es
   `src/mark.ts`, que usan el portal y el logo (`src/logo.ts`, `components/Logo.tsx`). El dibujo
   de B1 (ADR-0014 G8): `src/shape.ts` (geometría pura), `src/scene.ts` (dónde va cada nodo,
-  rótulo y telemetría, y sus `obstacles`) e `src/icons.ts`. El equipo: `src/crew-poses.ts` (las
-  poses de B7), `src/crew.ts` (dónde se para cada una), `src/crew-moves.ts` (cómo llega y cómo se
-  va, ADR-0019), `src/seed.ts` (la semilla del id) y `components/Crew.tsx`; los paneles de la
+  rótulo y telemetría, sus `obstacles` y lo que el elenco reserva, `Reserved`) e `src/icons.ts`. El
+  equipo (ADR-0021): `src/crew-poses.ts` (las poses de B7 y dos de descanso), `src/crew.ts` (el
+  elenco de la corrida, `castFor`, que se calcula antes de `sceneOf`, y su pose en cada cuadro,
+  `crewFor`), `src/crew-moves.ts` (la puerta al llegar y el relevo al cerrar), `src/seed.ts` (la
+  semilla del id) y `components/Crew.tsx`; los paneles de la
   ultraancha: `src/side-panels.ts` y `components/SidePanels.tsx`. Todo puro: lee la escena, no
   guarda nada. El movimiento entre eventos (ADR-0016, con los tres tiempos de
   ADR-0018: salir, viajar, llegar) es solo CSS, en `src/motion.css`.
@@ -501,6 +511,12 @@ Se registran con el formato de pitfall-log: regla, síntoma, causa, chequeo y fe
   to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine`. Causa: Docker Desktop
   apagado; el ejecutable está en `%LOCALAPPDATA%\Programs\DockerDesktop\Docker Desktop.exe`,
   no en `Program Files`. Chequeo: `docker version --format '{{.Server.Version}}'` da versión.
+- **La primera vuelta de `npm run check` del día puede no alcanzar la base** (2026-11-27 y
+  2026-11-28). Síntoma: los 29 archivos con base fallan con «No se pudo conectar a PostgreSQL en
+  127.0.0.1:5432», aunque el contenedor lleva horas `healthy` y `pg_isready` acepta conexiones; la
+  vuelta siguiente sale en 0. Causa: no se investigó. Regla: repetir una vez antes de buscar el
+  error en el código, y anotar aquí si falla dos veces seguidas. Chequeo: `docker compose exec -T db
+  pg_isready` da «accepting connections».
 
 **Base de datos:**
 - **PostgreSQL 18 cambió dónde guarda los datos** (2026-11-24). Regla: el volumen va en
@@ -1009,6 +1025,13 @@ docker compose up --wait                                            # todo, con 
 docker compose exec -T circuit node docker/smoke.ts                 # la muestra normal, aprobada: 0 si las siete estaciones quedaron completas
 docker compose down                                                 # lo detiene; con -v borra también la base, las contraseñas y la llave
 Set-Content vacio.env $null; $env:DB_PORT='55432'; $env:CIRCUIT_PORT='4030'; docker compose -p circuit-limpio --env-file vacio.env up --wait   # un clon limpio, sin tocar la base del dueño
+```
+
+Verificados el 2026-11-28 en PowerShell (el elenco, ADR-0021), con R1–R8, cada uno en rojo en su
+prueba y restaurado por hash, y los cuadros de `board:gif` y `board:storyboard` mirados:
+
+```powershell
+npx vitest run --project '@circuit/board' crew crew-moves choreography panels-render motion   # el elenco: lugares fijos, poses, puertas y relevo
 ```
 
 ## 10. Dónde está todo lo demás
