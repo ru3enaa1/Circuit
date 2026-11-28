@@ -321,8 +321,10 @@ con el sí del dueño (fast-forward de `cf1384a` a `0daa95c`, sin commit de merg
 rama, corrida 46083471484, y en `main`, 46083696457). **El video, cambiado por el dueño el 2026-11-27
 por `docs/recorrido.md`:** el guion en diez cuadros del tablero real, cada uno con su descripción,
 tomados en tiempo real con `npm run board:storyboard` (`apps/circuit/test/shots/board-storyboard.ts`)
-en `docs/media/recorrido/`, y vigilados por `storyboard.test.ts`. 1563 pruebas (una solo en Linux), la misma cobertura. Con eso, F6
-hecha, sin empujar.
+en `docs/media/recorrido/`, y vigilados por `storyboard.test.ts`. 1563 pruebas (una solo en Linux), la misma cobertura. **F6 cerrada e
+integrada a `main` el 2026-11-27** con el sí del dueño (fast-forward de `0daa95c` a `1708e76`; CI en
+verde en la rama, corrida 46086327425, y en `main`, 46086528933). **La primera entrega (F0–F3 y F6)
+está completa**; sigue planificar la segunda ronda (F4, F5, F7).
 
 ## 3. Reglas de producto que gobiernan el código
 

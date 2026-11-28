@@ -367,7 +367,9 @@ descubrimiento (mercado, oferta, PRD). Lo que eso deja sin probar se dice:
   rama, 46083471484, y en `main`, 46083696457). **En lugar del video** (el dueño, 2026-11-27):
   `docs/recorrido.md`, el guion del video en diez cuadros del tablero real con su descripción, tomados
   en tiempo real por `npm run board:storyboard` (`docs/media/recorrido/`, vigilados por
-  `storyboard.test.ts`). Con eso, **F6 hecha**; se cierra al integrarla a `main`.
+  `storyboard.test.ts`). **F6 cerrada e integrada a `main` el 2026-11-27** con el sí del dueño
+  (fast-forward de `0daa95c` a `1708e76`; CI en verde en la rama, 46086327425, y en `main`,
+  46086528933). Con eso, la primera entrega está completa.
 
 ### Segunda ronda (después del hito)
 
