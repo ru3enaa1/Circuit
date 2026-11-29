@@ -332,7 +332,9 @@ en los rieles, de pie o sentados (el dueño cambió así la ADR ese día); sus l
 escena antes de que existan los nodos; cambian de pose (la `d` de CSS) cuando la solicitud llega a su
 estación o cruza su tubo; salen de su puerta una vez, y al cerrar se van en relevo. Dos poses nuevas,
 `sentado` y `siembra`. 1573 pruebas (una solo en Linux), cobertura 93,98 / 87,29 / 94 / 96,1; R1–R8
-en rojo. GIF y cuadros de `docs/recorrido.md`, tomados de nuevo.
+en rojo. GIF y cuadros de `docs/recorrido.md`, tomados de nuevo. **Empujada e integrada a `main` el
+2026-11-28** con el sí del dueño (fast-forward de `92eeca2` a `7cd7bac`; CI en verde en la rama,
+corrida 46205890530, y en `main`, 46206064499). Sigue planificar la segunda ronda (F4, F5, F7).
 
 ## 3. Reglas de producto que gobiernan el código
 

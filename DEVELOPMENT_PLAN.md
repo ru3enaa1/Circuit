@@ -374,7 +374,8 @@ descubrimiento (mercado, oferta, PRD). Lo que eso deja sin probar se dice:
   ADR-0021, un elenco fijo por corrida, de dos a cuatro agentes, unos sobre el borde de su estación y
   otros en los rieles, de pie o sentados; cada uno en su lugar toda la corrida, cambiando de pose
   cuando la solicitud llega, y al cerrar, un relevo de a uno. GIF y cuadros de `docs/recorrido.md`
-  tomados de nuevo.
+  tomados de nuevo. Integrada a `main` el 2026-11-28 con el sí del dueño (fast-forward a `7cd7bac`;
+  CI en verde en la rama, 46205890530, y en `main`, 46206064499).
 
 ### Segunda ronda (después del hito)
 
